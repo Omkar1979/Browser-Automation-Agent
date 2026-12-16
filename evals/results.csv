@@ -1,0 +1,9 @@
+provider,model,task_id,task_name,site,passed,steps,duration_ms,reason
+offline_smoke,deterministic-harness,task_01,MockSite search user city,mock_site,True,4,1427,OK
+offline_smoke,deterministic-harness,task_02,MockSite navigate to Diana post title,mock_site,True,4,1103,OK
+offline_smoke,deterministic-harness,task_03,MockSite search user and comment on first post,mock_site,True,7,2645,OK
+offline_smoke,deterministic-harness,task_04,MockSite member login,mock_site,True,5,1300,OK
+offline_smoke,deterministic-harness,task_05,MockSite contact form submission,mock_site,True,6,1407,OK
+offline_smoke,deterministic-harness,task_06,MockSite FAQ scroll and extract code,mock_site,True,4,838,OK
+offline_smoke,deterministic-harness,task_07,MockSite search by city,mock_site,True,3,874,OK
+offline_smoke,deterministic-harness,task_08,MockSite multi-page post summary,mock_site,True,4,1123,OK

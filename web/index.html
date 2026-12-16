@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browser Automation Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-white">Autonomous Browser Agent</h1>
+        <p class="text-sm text-slate-400">Observe &rarr; Think &rarr; Act loop with live screenshots &amp; human-in-the-loop safety</p>
+      </div>
+      <div id="statusBadge" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300">
+        Idle
+      </div>
+    </header>
+
+    <!-- Instruction Bar -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <input
+          id="taskInput"
+          type="text"
+          placeholder="e.g. Go to wikipedia.org, search for Pune, and tell me the first paragraph"
+          class="md:col-span-7 bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+        />
+        <select id="providerSelect" class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white">
+          <option value="ollama">Ollama (local)</option>
+          <option value="gemini">Gemini</option>
+          <option value="anthropic">Anthropic</option>
+        </select>
+        <input
+          id="modelInput"
+          type="text"
+          placeholder="Model (optional)"
+          class="md:col-span-2 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500"
+        />
+        <button
+          id="runBtn"
+          class="md:col-span-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold rounded-lg px-4 py-2.5 text-sm transition"
+        >
+          Run
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2 text-xs">
+        <span class="text-slate-400 self-center">Examples:</span>
+        <button class="example-btn px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300" data-task="Go to https://en.wikipedia.org, search for Pune, and summarize the first paragraph.">Wikipedia: Pune</button>
+        <button class="example-btn px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300" data-task="Go to https://www.saucedemo.com, log in with standard_user and secret_sauce, and report the first product name and price.">SauceDemo Login</button>
+        <button class="example-btn px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300" data-task="Go to http://127.0.0.1:8001, search for user 'alice', and post a comment 'Great update!' on her first post.">Mock Site Comment (Safety Demo)</button>
+      </div>
+    </section>
+
+    <!-- Human Approval Banner (Hidden until triggered) -->
+    <section id="approvalBanner" class="hidden bg-amber-950/70 border border-amber-500 rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="text-amber-300 font-semibold text-sm uppercase tracking-wider">Human Approval Required</div>
+        <div id="approvalDetails" class="text-sm text-amber-100"></div>
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button id="approveBtn" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm">Approve</button>
+        <button id="denyBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm">Deny</button>
+      </div>
+    </section>
+
+    <!-- Main 3-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Live Step Log -->
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-[560px]">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-sm uppercase tracking-wider text-slate-300">Execution Steps</h2>
+          <span id="runSummaryMeta" class="text-xs text-slate-400"></span>
+        </div>
+        <div id="stepLog" class="flex-1 overflow-y-auto space-y-3 pr-1 text-sm">
+          <p class="text-slate-500 text-xs">Enter an instruction above and click Run, or select a past run.</p>
+        </div>
+        <div id="finalSummary" class="hidden mt-3 p-3 rounded-lg border text-sm"></div>
+      </section>
+
+      <!-- Live Screenshot Viewer -->
+      <section class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-[560px]">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-sm uppercase tracking-wider text-slate-300">Browser Viewport</h2>
+          <span id="currentUrl" class="text-xs text-slate-400 truncate max-w-[260px]"></span>
+        </div>
+        <div class="flex-1 bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
+          <img id="screenshotImg" alt="Live browser screenshot" class="hidden max-w-full max-h-full object-contain" />
+          <span id="screenshotPlaceholder" class="text-xs text-slate-500">Screenshot will appear after step 1</span>
+        </div>
+      </section>
+
+      <!-- Past Runs History -->
+      <section class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col h-[560px]">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-sm uppercase tracking-wider text-slate-300">Past Runs</h2>
+          <button id="refreshRunsBtn" class="text-xs text-indigo-400 hover:text-indigo-300">Refresh</button>
+        </div>
+        <div id="pastRuns" class="flex-1 overflow-y-auto space-y-2 text-xs"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const providerSelect = document.getElementById("providerSelect");
+    const modelInput = document.getElementById("modelInput");
+    const runBtn = document.getElementById("runBtn");
+    const statusBadge = document.getElementById("statusBadge");
+    const stepLog = document.getElementById("stepLog");
+    const finalSummary = document.getElementById("finalSummary");
+    const screenshotImg = document.getElementById("screenshotImg");
+    const screenshotPlaceholder = document.getElementById("screenshotPlaceholder");
+    const currentUrl = document.getElementById("currentUrl");
+    const approvalBanner = document.getElementById("approvalBanner");
+    const approvalDetails = document.getElementById("approvalDetails");
+    const approveBtn = document.getElementById("approveBtn");
+    const denyBtn = document.getElementById("denyBtn");
+    const pastRuns = document.getElementById("pastRuns");
+    const refreshRunsBtn = document.getElementById("refreshRunsBtn");
+    const runSummaryMeta = document.getElementById("runSummaryMeta");
+
+    let activeWs = null;
+
+    document.querySelectorAll(".example-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        taskInput.value = btn.dataset.task;
+      });
+    });
+
+    function setStatus(label, colorClass) {
+      statusBadge.textContent = label;
+      statusBadge.className = `px-3 py-1 rounded-full text-xs font-medium ${colorClass}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function appendStepCard(step) {
+      const border = step.is_error ? "border-rose-700/70 bg-rose-950/20" : "border-slate-800 bg-slate-950/70";
+      const approvalTag = step.approval_required
+        ? `<span class="px-1.5 py-0.5 rounded text-[10px] ${step.approval_granted ? 'bg-emerald-900 text-emerald-200' : 'bg-rose-900 text-rose-200'}">${step.approval_granted ? 'APPROVED' : 'DENIED'}</span>`
+        : "";
+      const card = document.createElement("div");
+      card.className = `border ${border} rounded-lg p-3 space-y-1.5`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span class="font-semibold text-indigo-300">Step ${step.step ?? step.step_number} &middot; ${escapeHtml(step.action_name)}</span>
+          <div class="flex items-center gap-2">
+            ${approvalTag}
+            <span>${step.duration_ms} ms &middot; ~${step.estimated_tokens} tok</span>
+          </div>
+        </div>
+        ${step.thought ? `<div class="text-xs text-slate-300 italic">${escapeHtml(step.thought)}</div>` : ""}
+        <div class="text-[11px] font-mono text-sky-300 break-all">${escapeHtml(JSON.stringify(step.action_args))}</div>
+        <div class="text-xs text-slate-200 break-words">${escapeHtml(step.result)}</div>
+      `;
+      stepLog.appendChild(card);
+      stepLog.scrollTop = stepLog.scrollHeight;
+
+      if (step.url) currentUrl.textContent = step.url;
+      const b64 = step.screenshot || step.screenshot_b64;
+      if (b64) {
+        screenshotImg.src = `data:image/png;base64,${b64}`;
+        screenshotImg.classList.remove("hidden");
+        screenshotPlaceholder.classList.add("hidden");
+      }
+    }
+
+    async function loadConfig() {
+      try {
+        const res = await fetch("/api/config");
+        const cfg = await res.json();
+        if (cfg.default_provider) providerSelect.value = cfg.default_provider;
+      } catch {}
+    }
+
+    async function loadPastRuns() {
+      try {
+        const res = await fetch("/api/runs");
+        const runs = await res.json();
+        pastRuns.innerHTML = "";
+        for (const r of runs) {
+          const btn = document.createElement("button");
+          btn.className = "w-full text-left p-2 rounded-lg border border-slate-800 bg-slate-950 hover:border-indigo-500 transition space-y-1";
+          const badge = r.success === 1 ? "text-emerald-400" : r.success === 0 ? "text-rose-400" : "text-amber-400";
+          btn.innerHTML = `
+            <div class="flex justify-between font-semibold">
+              <span>#${r.id} (${escapeHtml(r.provider)})</span>
+              <span class="${badge}">${escapeHtml(r.status)}</span>
+            </div>
+            <div class="text-slate-300 truncate">${escapeHtml(r.task)}</div>
+            <div class="text-[10px] text-slate-500">${r.step_count} steps</div>
+          `;
+          btn.addEventListener("click", () => viewRun(r.id));
+          pastRuns.appendChild(btn);
+        }
+      } catch {}
+    }
+
+    async function viewRun(runId) {
+      const res = await fetch(`/api/runs/${runId}`);
+      if (!res.ok) return;
+      const run = await res.json();
+      stepLog.innerHTML = "";
+      finalSummary.classList.add("hidden");
+      runSummaryMeta.textContent = `Run #${run.id} · ${run.provider}/${run.model}`;
+      for (const s of run.steps || []) {
+        appendStepCard(s);
+      }
+      if (run.summary) {
+        finalSummary.classList.remove("hidden");
+        finalSummary.className = run.success
+          ? "mt-3 p-3 rounded-lg border border-emerald-700 bg-emerald-950/40 text-emerald-100 text-sm"
+          : "mt-3 p-3 rounded-lg border border-rose-700 bg-rose-950/40 text-rose-100 text-sm";
+        finalSummary.textContent = run.summary;
+      }
+    }
+
+    function startRun() {
+      const task = taskInput.value.trim();
+      if (!task) return;
+
+      if (activeWs) {
+        activeWs.close();
+      }
+      stepLog.innerHTML = "";
+      finalSummary.classList.add("hidden");
+      approvalBanner.classList.add("hidden");
+      screenshotImg.classList.add("hidden");
+      screenshotPlaceholder.classList.remove("hidden");
+      runBtn.disabled = true;
+      setStatus("Connecting...", "bg-indigo-900 text-indigo-200");
+
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      const ws = new WebSocket(`${proto}//${location.host}/ws/run`);
+      activeWs = ws;
+
+      ws.onopen = () => {
+        ws.send(JSON.stringify({
+          type: "start",
+          task,
+          provider: providerSelect.value,
+          model: modelInput.value.trim() || null,
+        }));
+      };
+
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === "run_started") {
+          setStatus("Running", "bg-indigo-700 text-white");
+          runSummaryMeta.textContent = `Run #${msg.run_id} · ${msg.provider}/${msg.model}`;
+        } else if (msg.type === "step") {
+          appendStepCard(msg);
+        } else if (msg.type === "approval_request") {
+          setStatus("Awaiting Approval", "bg-amber-600 text-white");
+          approvalDetails.textContent = `Step ${msg.step}: ${msg.action_name}(${JSON.stringify(msg.action_args)}) — ${msg.reason}`;
+          approvalBanner.classList.remove("hidden");
+        } else if (msg.type === "done") {
+          approvalBanner.classList.add("hidden");
+          runBtn.disabled = false;
+          setStatus(msg.success ? "Completed" : "Failed", msg.success ? "bg-emerald-700 text-white" : "bg-rose-700 text-white");
+          finalSummary.classList.remove("hidden");
+          finalSummary.className = msg.success
+            ? "mt-3 p-3 rounded-lg border border-emerald-700 bg-emerald-950/40 text-emerald-100 text-sm"
+            : "mt-3 p-3 rounded-lg border border-rose-700 bg-rose-950/40 text-rose-100 text-sm";
+          finalSummary.textContent = `${msg.summary} (${msg.steps_count} steps, ${msg.total_duration_ms} ms)`;
+          loadPastRuns();
+        } else if (msg.type === "error") {
+          approvalBanner.classList.add("hidden");
+          runBtn.disabled = false;
+          setStatus("Error", "bg-rose-700 text-white");
+          finalSummary.classList.remove("hidden");
+          finalSummary.className = "mt-3 p-3 rounded-lg border border-rose-700 bg-rose-950/40 text-rose-100 text-sm";
+          finalSummary.textContent = msg.message;
+        }
+      };
+
+      ws.onclose = () => {
+        runBtn.disabled = false;
+      };
+    }
+
+    function sendApproval(approved) {
+      if (!activeWs) return;
+      activeWs.send(JSON.stringify({ type: "approval", approved }));
+      approvalBanner.classList.add("hidden");
+      setStatus("Running", "bg-indigo-700 text-white");
+    }
+
+    runBtn.addEventListener("click", startRun);
+    approveBtn.addEventListener("click", () => sendApproval(true));
+    denyBtn.addEventListener("click", () => sendApproval(false));
+    refreshRunsBtn.addEventListener("click", loadPastRuns);
+
+    loadConfig();
+    loadPastRuns();
+  </script>
+</body>
+</html>

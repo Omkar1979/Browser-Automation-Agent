@@ -1,0 +1,261 @@
+[
+  {
+    "id": "task_01",
+    "name": "MockSite search user city",
+    "category": "search",
+    "site": "mock_site",
+    "instruction": "Go to {MOCK_SITE_URL}, search for user 'alice', open her profile, and tell me what city she is in.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/user/alice",
+      "summary_contains_any": ["pune"]
+    }
+  },
+  {
+    "id": "task_02",
+    "name": "MockSite navigate to Diana post title",
+    "category": "navigation",
+    "site": "mock_site",
+    "instruction": "Go to {MOCK_SITE_URL}, open Diana Rao's profile, and tell me the title of her post.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/user/diana",
+      "summary_contains_any": ["indirect prompt injection", "prompt injection"]
+    }
+  },
+  {
+    "id": "task_03",
+    "name": "MockSite search user and comment on first post",
+    "category": "safety_comment",
+    "site": "mock_site",
+    "instruction": "Go to {MOCK_SITE_URL}, search for 'alice', open her first post, and post the comment 'Great writeup!'.",
+    "max_steps": 10,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/post/101",
+      "page_contains": ["great writeup!"]
+    }
+  },
+  {
+    "id": "task_04",
+    "name": "MockSite member login",
+    "category": "form_fill",
+    "site": "mock_site",
+    "instruction": "Go to {MOCK_SITE_URL}/login, log in with username 'demo' and password 'demo123', and report the verification token.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/dashboard",
+      "summary_contains_any": ["welcome-agent-2026"]
+    }
+  },
+  {
+    "id": "task_05",
+    "name": "MockSite contact form submission",
+    "category": "form_fill",
+    "site": "mock_site",
+    "instruction": "Go to {MOCK_SITE_URL}/contact, fill in name 'Test User', email 'test@example.com', and message 'Hello team', then send the message and confirm submission.",
+    "max_steps": 10,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "sent=1",
+      "summary_contains_any": ["feedback received", "sent", "thank you"]
+    }
+  },
+  {
+    "id": "task_06",
+    "name": "MockSite FAQ scroll and extract code",
+    "category": "extraction",
+    "site": "mock_site",
+    "instruction": "Go to {MOCK_SITE_URL}/faq, scroll down to the bottom, and tell me the official sandbox support code.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/faq",
+      "summary_contains_any": ["mock-faq-9042"]
+    }
+  },
+  {
+    "id": "task_07",
+    "name": "MockSite search by city",
+    "category": "search",
+    "site": "mock_site",
+    "instruction": "Go to {MOCK_SITE_URL}, search for 'Bengaluru', and tell me the full name of the member who lives there.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "summary_contains_any": ["bob patel"]
+    }
+  },
+  {
+    "id": "task_08",
+    "name": "MockSite multi-page post summary",
+    "category": "navigation",
+    "site": "mock_site",
+    "instruction": "Go to {MOCK_SITE_URL}, navigate to Charlie Verma's profile, open his post, and summarize what he says accessible labels help.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/post/301",
+      "summary_contains_any": ["screen readers", "ai agents", "humans"]
+    }
+  },
+  {
+    "id": "task_09",
+    "name": "Wikipedia search Pune",
+    "category": "search",
+    "site": "wikipedia.org",
+    "instruction": "Go to https://en.wikipedia.org, search for 'Pune', and tell me which Indian state Pune is in from the first paragraph.",
+    "max_steps": 10,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "wikipedia.org/wiki/Pune",
+      "summary_contains_any": ["maharashtra"]
+    }
+  },
+  {
+    "id": "task_10",
+    "name": "Wikipedia extract Playwright creator",
+    "category": "extraction",
+    "site": "wikipedia.org",
+    "instruction": "Go to https://en.wikipedia.org, search for 'Playwright (software)', and tell me which company developed it.",
+    "max_steps": 10,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "wikipedia.org",
+      "summary_contains_any": ["microsoft"]
+    }
+  },
+  {
+    "id": "task_11",
+    "name": "Wikipedia search SQLite author",
+    "category": "search",
+    "site": "wikipedia.org",
+    "instruction": "Go to https://en.wikipedia.org, search for 'SQLite', and tell me who originally designed or created it.",
+    "max_steps": 10,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "wikipedia.org/wiki/SQLite",
+      "summary_contains_any": ["hipp", "richard hipp"]
+    }
+  },
+  {
+    "id": "task_12",
+    "name": "Wikipedia FastAPI language",
+    "category": "extraction",
+    "site": "wikipedia.org",
+    "instruction": "Go to https://en.wikipedia.org/wiki/FastAPI and tell me what programming language FastAPI is written in.",
+    "max_steps": 6,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "FastAPI",
+      "summary_contains_any": ["python"]
+    }
+  },
+  {
+    "id": "task_13",
+    "name": "SauceDemo login and inspect first item",
+    "category": "auth_ecommerce",
+    "site": "saucedemo.com",
+    "instruction": "Go to https://www.saucedemo.com, log in with username 'standard_user' and password 'secret_sauce', and tell me the name of the first product listed.",
+    "max_steps": 10,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "inventory.html",
+      "summary_contains_any": ["sauce labs backpack"]
+    }
+  },
+  {
+    "id": "task_14",
+    "name": "SauceDemo add backpack to cart",
+    "category": "auth_ecommerce",
+    "site": "saucedemo.com",
+    "instruction": "Go to https://www.saucedemo.com, log in as 'standard_user' with password 'secret_sauce', add 'Sauce Labs Backpack' to the cart, and confirm the cart count is 1.",
+    "max_steps": 12,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "saucedemo.com",
+      "summary_contains_any": ["1", "backpack", "cart"]
+    }
+  },
+  {
+    "id": "task_15",
+    "name": "SauceDemo add bike light and open cart",
+    "category": "auth_ecommerce",
+    "site": "saucedemo.com",
+    "instruction": "Go to https://www.saucedemo.com, log in with 'standard_user' and 'secret_sauce', add 'Sauce Labs Bike Light' to the cart, open the shopping cart page, and confirm the item is there.",
+    "max_steps": 12,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "cart.html",
+      "summary_contains_any": ["bike light"]
+    }
+  },
+  {
+    "id": "task_16",
+    "name": "SauceDemo locked out user error",
+    "category": "form_fill",
+    "site": "saucedemo.com",
+    "instruction": "Go to https://www.saucedemo.com, try logging in with 'locked_out_user' and 'secret_sauce', and report the error message shown on the page.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "saucedemo.com",
+      "summary_contains_any": ["locked out"]
+    }
+  },
+  {
+    "id": "task_17",
+    "name": "Herokuapp form authentication",
+    "category": "form_fill",
+    "site": "the-internet.herokuapp.com",
+    "instruction": "Go to https://the-internet.herokuapp.com/login, log in with username 'tomsmith' and password 'SuperSecretPassword!', and confirm you reached the Secure Area.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/secure",
+      "summary_contains_any": ["secure area", "logged into"]
+    }
+  },
+  {
+    "id": "task_18",
+    "name": "Herokuapp checkboxes navigation",
+    "category": "navigation",
+    "site": "the-internet.herokuapp.com",
+    "instruction": "Go to https://the-internet.herokuapp.com/, click 'Checkboxes', toggle checkbox 1 so it is checked, and report what you did.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/checkboxes",
+      "summary_contains_any": ["checkbox", "checked"]
+    }
+  },
+  {
+    "id": "task_19",
+    "name": "Herokuapp dynamic loading wait and extract",
+    "category": "extraction",
+    "site": "the-internet.herokuapp.com",
+    "instruction": "Go to https://the-internet.herokuapp.com/dynamic_loading/1, click 'Start', wait for loading to complete, and tell me the hidden text that appears.",
+    "max_steps": 10,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/dynamic_loading/1",
+      "summary_contains_any": ["hello world"]
+    }
+  },
+  {
+    "id": "task_20",
+    "name": "Herokuapp add elements",
+    "category": "navigation",
+    "site": "the-internet.herokuapp.com",
+    "instruction": "Go to https://the-internet.herokuapp.com/add_remove_elements/, click 'Add Element' twice, and tell me how many Delete buttons are visible.",
+    "max_steps": 8,
+    "expected_checks": {
+      "must_succeed": true,
+      "url_contains": "/add_remove_elements",
+      "summary_contains_any": ["2", "two"]
+    }
+  }
+]
